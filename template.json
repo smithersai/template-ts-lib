@@ -1,0 +1,12 @@
+{
+  "id": "ts-lib",
+  "title": "TypeScript Library",
+  "description": "Publish-ready TypeScript library with tsup producing ESM, CJS, and declarations.",
+  "tags": [
+    "typescript",
+    "library",
+    "tsup",
+    "esm",
+    "cjs"
+  ]
+}
