@@ -1,25 +1,24 @@
-export function deepMerge<T extends Record<string, unknown>>(
-  target: T,
-  ...sources: Partial<T>[]
-): T {
+// A copy needs no narrowing. When patching, keep the target and every
+// source in the same member of a discriminated union.
+type MergeArgs<T> =
+  | [target: T]
+  | (T extends unknown ? [target: T, ...sources: Partial<T>[]] : never);
+
+export function deepMerge<T extends Record<string, unknown>>(...args: MergeArgs<T>): T;
+export function deepMerge(
+  target: Record<string, unknown>,
+  ...sources: Record<string, unknown>[]
+): Record<string, unknown> {
   const result = { ...target };
 
   for (const source of sources) {
-    for (const key of Object.keys(source) as (keyof T)[]) {
-      const targetVal = result[key];
+    for (const key of Object.keys(source)) {
       const sourceVal = source[key];
-
-      if (
-        isPlainObject(targetVal) &&
-        isPlainObject(sourceVal)
-      ) {
-        (result as Record<string, unknown>)[key as string] = deepMerge(
-          targetVal as Record<string, unknown>,
-          sourceVal as Record<string, unknown>,
-        );
-      } else if (sourceVal !== undefined) {
-        (result as Record<string, unknown>)[key as string] = sourceVal;
-      }
+      if (sourceVal === undefined) continue;
+      const targetVal = result[key];
+      result[key] = isPlainObject(targetVal) && isPlainObject(sourceVal)
+        ? deepMerge(targetVal, sourceVal)
+        : sourceVal;
     }
   }
 
@@ -37,6 +36,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   const constructor = Object.getOwnPropertyDescriptor(prototype, "constructor")?.value;
   return (
     typeof constructor === "function" &&
+    Object.getOwnPropertyDescriptor(constructor, "prototype")?.value === prototype &&
     Function.prototype.toString.call(constructor) === Function.prototype.toString.call(Object)
   );
 }

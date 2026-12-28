@@ -54,6 +54,23 @@ describe("deepMerge", () => {
     expect(result).toStrictEqual({ count: 0, enabled: false, label: "", options: null });
   });
 
+  it("skips undefined overrides without inspecting the previous value", () => {
+    const value = new Proxy({}, {
+      getPrototypeOf() {
+        throw new Error("unexpected prototype inspection");
+      },
+    });
+    const result = deepMerge({ value }, { value: undefined });
+    expect(result.value === value).toBe(true);
+  });
+
+  it("replaces objects whose custom prototype borrows Object as its constructor", () => {
+    const prototype = Object.assign(Object.create(null), { constructor: Object });
+    const options = Object.assign(Object.create(prototype), { b: 2 });
+    const result = deepMerge({ options: { a: 1 } }, { options });
+    expect(result.options).toBe(options);
+  });
+
   it("keeps replacement dates and class instances intact", () => {
     class Label {
       text = "new";

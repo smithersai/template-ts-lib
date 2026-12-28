@@ -7,16 +7,22 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": ["dist"],
   "scripts": {
     "bench": "node scripts/bench-deep-merge.mjs",
     "build": "tsup",
-    "test": "vitest run",
+    "test": "pnpm build && pnpm test:package && vitest run",
+    "test:package": "tsc --noEmit --strict --module Node16 --target ES2020 test/consumer.mts test/consumer.cts && node test/exports.mjs",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },

@@ -4,9 +4,12 @@ Publish-ready TypeScript library skeleton. Uses tsup to produce ESM, CommonJS, a
 
 ```sh
 pnpm install
-pnpm build
+pnpm typecheck
 pnpm test
 ```
+
+`pnpm test` rebuilds both formats, type-checks ESM and CommonJS consumers under
+Node16 resolution, loads both entry points in Node and runs the unit tests.
 
 ## Using `deepMerge`
 
@@ -30,6 +33,11 @@ its own realm’s `Object.prototype` or `null` as its prototype. Otherwise the l
 replaces the earlier one, including `null`, arrays, dates and class instances.
 Inputs stay unchanged. Unchanged and replacement objects can share references
 with the inputs.
+
+When `T` is a discriminated union, narrow the target before patching it.
+Every source must match the same variant. For example, if a ready state
+requires a value, replace an idle state with a complete ready state instead of
+merging only the new discriminant. Copying a union without any patches still works.
 
 The TypeScript signature accepts `Partial<T>` sources. Only top-level properties
 are optional. For open-ended nested settings, use a dictionary type.
