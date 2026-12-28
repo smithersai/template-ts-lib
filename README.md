@@ -63,6 +63,12 @@ samples on the same machine and Node version.
 
 ## Publishing
 
-1. Update `version` in `package.json`.
-2. Run `pnpm build` to generate `dist/`.
-3. Run `npm publish` (or `pnpm publish`).
+1. Choose a package name you can publish under. The template name is already
+   taken on npm. Set `name` and `version` in `package.json`.
+2. Replace `template-ts-lib` with the same name in `README.md`,
+   `test/consumer.mts`, `test/consumer.cts`, `test/exports.mjs` and
+   `scripts/bench-deep-merge.mjs`. These files import the package by name.
+   If TypeScript reports `TS2307` after a rename, check for stale imports.
+3. Run `pnpm typecheck` and `pnpm test` to rebuild and check both entry points.
+   Run `npm pack --dry-run` to verify the package name, version and `dist/` files.
+4. Run `npm publish` (or `pnpm publish`) when ready to release.
