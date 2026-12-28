@@ -44,6 +44,15 @@ const settings = deepMerge(defaults, { editor: { theme: "dark" } });
 // settings.editor retains language and uses the new theme.
 ```
 
+## Benchmarking `deepMerge`
+
+Run `pnpm build` and then `pnpm bench` with Node.js 22 or later. Rebuild
+after each change because the benchmark imports the package's ESM output.
+It merges defaults, workspace settings and user overrides for one and 64
+editors, checking the results and input immutability. Each JSON line reports
+nine warm batch times and the median in microseconds per merge. Compare
+samples on the same machine and Node version.
+
 ## Publishing
 
 1. Update `version` in `package.json`.
