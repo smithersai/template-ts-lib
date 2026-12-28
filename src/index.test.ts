@@ -54,6 +54,32 @@ describe("deepMerge", () => {
     expect(result).toStrictEqual({ count: 0, enabled: false, label: "", options: null });
   });
 
+  it("keeps replacement dates and class instances intact", () => {
+    class Label {
+      text = "new";
+    }
+    const date = new Date(1000);
+    const label = new Label();
+    const result = deepMerge<Record<string, unknown>>(
+      { date: new Date(0), label: { old: true }, options: new Label() },
+      { date, label, options: { enabled: true } },
+    );
+
+    expect(result.date).toBe(date);
+    expect(result.label).toBe(label);
+    expect(result.options).toStrictEqual({ enabled: true });
+  });
+
+  it("merges null-prototype dictionaries without mutating them", () => {
+    const first = Object.assign(Object.create(null), { a: 1 });
+    const second = Object.assign(Object.create(null), { b: 2 });
+    const result = deepMerge({ options: first }, { options: second });
+
+    expect(result.options).toStrictEqual({ a: 1, b: 2 });
+    expect(Object.keys(first)).toEqual(["a"]);
+    expect(Object.keys(second)).toEqual(["b"]);
+  });
+
   it("replaces arrays instead of merging them by index", () => {
     const result = deepMerge({ items: [1, 2] }, { items: [3] });
     expect(result.items).toStrictEqual([3]);

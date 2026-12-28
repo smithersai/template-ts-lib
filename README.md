@@ -8,6 +8,29 @@ pnpm build
 pnpm test
 ```
 
+## Using `deepMerge`
+
+After building, run this from the package root with Node.js.
+
+```sh
+node --input-type=module <<'JS'
+import { deepMerge } from "template-ts-lib";
+
+const defaults = { editor: { theme: "light", fontSize: 14 }, tabs: ["home"] };
+const settings = deepMerge(defaults, { editor: { theme: "dark" }, tabs: ["docs"] });
+console.log(JSON.stringify(settings));
+// {"editor":{"theme":"dark","fontSize":14},"tabs":["docs"]}
+JS
+```
+
+`deepMerge(target, ...sources)` starts with a shallow copy of the target and
+applies each source's own enumerable string keys from left to right. It skips
+`undefined`. Two nested values merge recursively only when each has
+`Object.prototype` or `null` as its prototype. Otherwise the later value
+replaces the earlier one, including `null`, arrays, dates and class instances.
+Inputs stay unchanged. Unchanged and replacement objects can share references
+with the inputs.
+
 ## Publishing
 
 1. Update `version` in `package.json`.
