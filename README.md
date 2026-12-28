@@ -16,20 +16,33 @@ After building, run this from the package root with Node.js.
 node --input-type=module <<'JS'
 import { deepMerge } from "template-ts-lib";
 
-const defaults = { editor: { theme: "light", fontSize: 14 }, tabs: ["home"] };
+const defaults = { editor: { theme: "light" }, fontSize: 14, tabs: ["home"] };
 const settings = deepMerge(defaults, { editor: { theme: "dark" }, tabs: ["docs"] });
 console.log(JSON.stringify(settings));
-// {"editor":{"theme":"dark","fontSize":14},"tabs":["docs"]}
+// {"editor":{"theme":"dark"},"fontSize":14,"tabs":["docs"]}
 JS
 ```
 
 `deepMerge(target, ...sources)` starts with a shallow copy of the target and
 applies each source's own enumerable string keys from left to right. It skips
 `undefined`. Two nested values merge recursively only when each has
-`Object.prototype` or `null` as its prototype. Otherwise the later value
+its own realm’s `Object.prototype` or `null` as its prototype. Otherwise the later value
 replaces the earlier one, including `null`, arrays, dates and class instances.
 Inputs stay unchanged. Unchanged and replacement objects can share references
 with the inputs.
+
+The TypeScript signature accepts `Partial<T>` sources. Only top-level properties
+are optional. For open-ended nested settings, use a dictionary type.
+
+```ts
+import { deepMerge } from "template-ts-lib";
+
+const defaults: { editor: Record<string, string> } = {
+  editor: { theme: "light", language: "en" },
+};
+const settings = deepMerge(defaults, { editor: { theme: "dark" } });
+// settings.editor retains language and uses the new theme.
+```
 
 ## Publishing
 
